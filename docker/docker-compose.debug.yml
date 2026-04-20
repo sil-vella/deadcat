@@ -1,0 +1,65 @@
+services:
+  # MongoDB Service
+  deadcat_mongodb:
+    image: bitnami/mongodb:latest
+    container_name: deadcat_mongodb
+    environment:
+
+    ports:
+      - "27018:27017"
+    volumes:
+
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  # Redis Service (for deadcat app)
+  deadcat_redis:
+    image: bitnami/redis:latest
+    container_name: deadcat_redis
+    environment:
+
+    ports:
+      - "6380:6379"
+    volumes:
+
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  # Prometheus Service (for metrics collection)
+  deadcat_prometheus:
+    image: prom/prometheus:latest
+    container_name: deadcat_prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+
+    command:
+
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  # Grafana Service (for metrics visualization)
+  deadcat_grafana:
+    image: grafana/grafana:latest
+    container_name: deadcat_grafana
+    ports:
+      - "3001:3000"
+    environment:
+
+    volumes:
+
+    depends_on:
+      - deadcat_prometheus
+    networks:
+      - app-network
+    restart: unless-stopped
+
+volumes:
+
+
+networks:
+  app-network:
+    driver: bridge 

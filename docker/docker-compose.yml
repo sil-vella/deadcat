@@ -1,0 +1,91 @@
+services:
+  # MongoDB Service (for external app)
+  deadcat_mongodb:
+    image: bitnami/mongodb:latest
+    container_name: deadcat_app_mongodb
+    environment:
+
+    ports:
+      - "27018:27017"
+    volumes:
+
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  # Redis Service (for external app)
+  deadcat_redis:
+    image: bitnami/redis:latest
+    container_name: deadcat_app_redis
+    environment:
+
+    ports:
+      - "6380:6379"
+    volumes:
+
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  # External Flask Application (Production)
+  deadcat_flask:
+    image: silvella/deadcat_flask:latest  # Pull from Docker Hub
+    container_name: deadcat_flask
+    ports:
+      - "5001:5001"
+    environment:
+
+    volumes:
+
+    depends_on:
+      - deadcat_mongodb
+      - deadcat_redis
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  # Prometheus Service (for metrics collection)
+  deadcat_prometheus:
+    image: prom/prometheus:latest
+    container_name: deadcat_prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+
+    command:
+
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  # Grafana Service (for metrics visualization)
+  deadcat_grafana:
+    image: grafana/grafana:latest
+    container_name: deadcat_grafana
+    ports:
+      - "3001:3000"
+    environment:
+
+    volumes:
+
+    depends_on:
+      - deadcat_prometheus
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  # Dart Game WebSocket Server
+  deadcat_dart_server:
+    image: silvella/deadcat_dart:latest
+    container_name: deadcat_dart
+    environment:
+
+    ports:
+      - "8080:8080"
+    networks:
+      - app-network
+    restart: unless-stopped
+
+networks:
+  app-network:
+    driver: bridge 
